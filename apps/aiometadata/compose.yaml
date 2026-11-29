@@ -1,6 +1,6 @@
 services:
     aiometadata:
-        image: ghcr.io/cedya77/aiometadata:4.2.2@sha256:87f1223c6a9b513bf5fb1bd8070bdd4e323cc23b5bb17b75dcd8cce0be082295
+        image: ghcr.io/cedya77/aiometadata:4.2.3@sha256:3e4f0b479de6c58b4ceac513df0b29e0adcd3e26afdc729f2b1f709072becf74
         restart: unless-stopped
         mem_limit: "2147483648"
         pids_limit: 256
