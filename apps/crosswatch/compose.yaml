@@ -1,12 +1,12 @@
 services:
-  crosswatch:
-    image: ghcr.io/cenodude/crosswatch:0.15.0@sha256:15c04b9d8d0ade335bd9233441a00fd31a483128179cc07e0074fffcbeffe63f
-    restart: unless-stopped
-    mem_limit: "1g"
-    pids_limit: 256
-    security_opt:
-      - no-new-privileges:true
-    platform: linux/amd64
-    cpus: 1.0
-    cap_drop:
-      - ALL
+    crosswatch:
+        image: ghcr.io/cenodude/crosswatch:0.15.0@sha256:15c04b9d8d0ade335bd9233441a00fd31a483128179cc07e0074fffcbeffe63f
+        restart: unless-stopped
+        mem_limit: "1g"
+        pids_limit: 256
+        security_opt:
+            - no-new-privileges:true
+        platform: linux/amd64
+        cpus: 1.0
+        cap_drop:
+            - ALL
