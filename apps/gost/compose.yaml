@@ -2,7 +2,7 @@ services:
   gost:
     image: docker.io/gogost/gost:latest@sha256:53d164fa22ec7a91d1650ead76e050893b1496b522d67f0baad5575660dfca47
     restart: unless-stopped
-    mem_limit: '268435456'
+    mem_limit: "268435456"
     pids_limit: 256
     security_opt:
       - no-new-privileges:true
