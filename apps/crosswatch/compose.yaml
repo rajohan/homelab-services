@@ -1,6 +1,6 @@
 services:
     crosswatch:
-        image: ghcr.io/cenodude/crosswatch:0.15.0@sha256:15c04b9d8d0ade335bd9233441a00fd31a483128179cc07e0074fffcbeffe63f
+        image: ghcr.io/cenodude/crosswatch:0.16.0@sha256:61f9d661d71ca3999c8622ba249310e1895c52b26115c358c6a7e199ca064947
         restart: unless-stopped
         mem_limit: "1g"
         pids_limit: 256
