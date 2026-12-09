@@ -1,6 +1,6 @@
 services:
     gluetun:
-        image: docker.io/qmcgaw/gluetun:latest@sha256:cf39dba76798a63b31c0b4e3d53ef9c406ace4bc2eb05466dd715ebb8111b8eb
+        image: docker.io/qmcgaw/gluetun:latest@sha256:27a9e65748a81c727f20c582155b1e9d0d4257f007ec7ff168c4629524f6886f
         restart: unless-stopped
         mem_limit: "536870912"
         pids_limit: 256
