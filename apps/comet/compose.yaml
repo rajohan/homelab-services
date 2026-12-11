@@ -8,3 +8,12 @@ services:
             - no-new-privileges:true
         platform: linux/amd64
         stop_grace_period: 60s
+        # Comet logs at debug level with no setting for it, and those lines hold Jackett's
+        # download links with the API key. The image's own command runs unchanged as
+        # PID 1; its output passes a filter that hides the key before the log driver.
+        entrypoint:
+            - /usr/bin/bash
+            - -c
+            - |
+                mask='s/(apikey=)[^&[:space:]"]+/\1<hidden>/g'
+                exec python -m comet.main > >(exec sed -u -E "$$mask") 2> >(exec sed -u -E "$$mask" >&2)
