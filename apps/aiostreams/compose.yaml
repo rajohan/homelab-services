@@ -1,6 +1,6 @@
 services:
     aiostreams:
-        image: ghcr.io/viren070/aiostreams:v2.39.0@sha256:2fe5173129c489f665079d823e7cd3d765ace4c8048187d341bce0bbce8c3ce6
+        image: ghcr.io/viren070/aiostreams:v2.39.1@sha256:2ffa22fa1af4d259e5ee0c451afa48e7bfe7695d46ec73dfcfdc2bcac3b0371b
         restart: unless-stopped
         mem_limit: "2147483648"
         pids_limit: 256
