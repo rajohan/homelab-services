@@ -1,6 +1,6 @@
 services:
     jackett:
-        image: docker.io/linuxserver/jackett:0.25.143@sha256:11d754e4f0ef311d69f5c9ace212a5762426307f2942445f70f32fa77d0b92eb
+        image: docker.io/linuxserver/jackett:0.25.153@sha256:c645fe2377a8cd3f6f72625bbe01c18ab9ed94873eea5699029c08918bc0fad9
         restart: unless-stopped
         mem_limit: "1073741824"
         pids_limit: 256
