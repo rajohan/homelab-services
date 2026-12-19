@@ -1,9 +1,51 @@
 services:
     valkey-submaker:
+        command:
+            - /bin/sh
+            - /usr/local/bin/homelab-valkey-start
+        entrypoint: null
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - REDISCLI_AUTH="$${REDIS_PASSWORD}" valkey-cli --no-auth-warning ping | grep
+                  -qx PONG
+            timeout: 5s
+            interval: 10s
+            retries: 5
         image: docker.io/valkey/valkey:9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
-        restart: unless-stopped
+        logging:
+            driver: journald
+            options:
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:valkey-submaker
         mem_limit: "536870912"
+        networks:
+            submaker-data: null
         pids_limit: 64
+        platform: linux/amd64
+        restart: unless-stopped
         security_opt:
             - no-new-privileges:true
-        platform: linux/amd64
+        volumes:
+            - type: bind
+              source: ./valkey.conf
+              target: /config/valkey.conf
+              read_only: true
+              bind:
+                  create_host_path: false
+            - type: bind
+              source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/valkey-submaker
+              target: /data
+              bind:
+                  create_host_path: false
+            - type: bind
+              source: ./start.sh
+              target: /usr/local/bin/homelab-valkey-start
+              read_only: true
+              bind:
+                  create_host_path: false
+        env_file:
+            - path: .env
+              required: true
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14

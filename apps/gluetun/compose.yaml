@@ -1,9 +1,73 @@
 services:
     gluetun:
+        cap_add:
+            - NET_ADMIN
+        command: null
+        devices:
+            - source: /dev/net/tun
+              target: /dev/net/tun
+              permissions: rwm
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
+        entrypoint: null
+        environment:
+            DNS_REBINDING_PROTECTION_EXEMPT_HOSTNAMES: "*.rajohan.no"
+        healthcheck:
+            test:
+                - CMD
+                - /gluetun-entrypoint
+                - healthcheck
+            timeout: 5s
+            interval: 1m0s
+            retries: 3
+            start_period: 1m0s
         image: docker.io/qmcgaw/gluetun:latest@sha256:628a6ac068fc7b92a3c847263a22eaec5bbac5dd28fa16b1d07bfeb707842118
-        restart: unless-stopped
+        logging:
+            driver: journald
+            options:
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:gluetun
         mem_limit: "536870912"
+        networks:
+            apps: null
         pids_limit: 256
+        platform: linux/amd64
+        ports:
+            - mode: ingress
+              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+              target: 9117
+              published: ${HOMELAB_SERVICES_PORT_JACKETT?Select environment}
+              protocol: tcp
+            - mode: ingress
+              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+              target: 3333
+              published: ${HOMELAB_SERVICES_PORT_BITMAGNET?Select environment}
+              protocol: tcp
+            - mode: ingress
+              host_ip: fde7:3c56:e387:20::2
+              target: 9117
+              published: ${HOMELAB_SERVICES_PORT_JACKETT?Select environment}
+              protocol: tcp
+            - mode: ingress
+              host_ip: fde7:3c56:e387:20::2
+              target: 3333
+              published: ${HOMELAB_SERVICES_PORT_BITMAGNET?Select environment}
+              protocol: tcp
+        restart: unless-stopped
         security_opt:
             - no-new-privileges:true
-        platform: linux/amd64
+        volumes:
+            - type: bind
+              source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/gluetun
+              target: /gluetun
+              bind:
+                  create_host_path: false
+            - type: bind
+              source: ./auth/config.toml
+              target: /gluetun/auth/config.toml
+              read_only: true
+              bind:
+                  create_host_path: false
+        env_file:
+            - path: .env
+              required: true

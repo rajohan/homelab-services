@@ -1,15 +1,37 @@
-name: homelab-services
+name: "${HOMELAB_SERVICES_PROJECT_NAME?Select environment}"
 include:
-    - apps/aiometadata/compose.yaml
-    - apps/aiostreams/compose.yaml
-    - apps/bitmagnet/compose.yaml
-    - apps/comet/compose.yaml
-    - apps/crosswatch/compose.yaml
-    - apps/flaresolverr/compose.yaml
-    - apps/gluetun/compose.yaml
-    - apps/gost/compose.yaml
-    - apps/jackett/compose.yaml
-    - apps/mediaflow/compose.yaml
-    - apps/submaker/compose.yaml
-    - apps/valkey-cache/compose.yaml
-    - apps/valkey-submaker/compose.yaml
+    - "apps/aiometadata/compose.yaml"
+    - "apps/aiostreams/compose.yaml"
+    - "apps/bitmagnet/compose.yaml"
+    - "apps/comet/compose.yaml"
+    - "apps/crosswatch/compose.yaml"
+    - "apps/flaresolverr/compose.yaml"
+    - "apps/gluetun/compose.yaml"
+    - "apps/gost/compose.yaml"
+    - "apps/jackett/compose.yaml"
+    - "apps/mediaflow/compose.yaml"
+    - "apps/stremthru/compose.yaml"
+    - "apps/valkey-cache/compose.yaml"
+    - "apps/valkey-submaker/compose.yaml"
+    - "apps/submaker/compose.yaml"
+networks:
+    apps:
+        name: "${HOMELAB_SERVICES_PROJECT_NAME?Select environment}_apps"
+        driver: "bridge"
+        ipam:
+            config:
+                - subnet: "${HOMELAB_SERVICES_APPS_SUBNET?Select environment}"
+    cache:
+        ipam:
+            config:
+                - subnet: 172.18.0.0/16
+                  gateway: 172.18.0.1
+        name: "${HOMELAB_SERVICES_PROJECT_NAME?Select environment}_cache"
+        internal: true
+    submaker-data:
+        ipam:
+            config:
+                - subnet: 172.19.0.0/16
+                  gateway: 172.19.0.1
+        name: "${HOMELAB_SERVICES_PROJECT_NAME?Select environment}_submaker-data"
+        internal: true

@@ -1,9 +1,56 @@
 services:
     aiometadata:
+        command: null
+        depends_on:
+            gost:
+                condition: service_healthy
+                required: true
+            valkey-cache:
+                condition: service_healthy
+                required: true
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
+        entrypoint: null
         image: ghcr.io/cedya77/aiometadata:4.3.2@sha256:8e0fc2ab30b14f7d19f8f18364b5b52ed1f6cb855661f17730db236534f40f0d
-        restart: unless-stopped
+        logging:
+            driver: journald
+            options:
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:aiometadata
         mem_limit: "2147483648"
+        networks:
+            apps: null
+            cache: null
         pids_limit: 256
+        platform: linux/amd64
+        ports:
+            - mode: ingress
+              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+              target: 3232
+              published: ${HOMELAB_SERVICES_PORT_AIOMETADATA?Select environment}
+              protocol: tcp
+            - mode: ingress
+              host_ip: fde7:3c56:e387:20::2
+              target: 3232
+              published: ${HOMELAB_SERVICES_PORT_AIOMETADATA?Select environment}
+              protocol: tcp
+        restart: unless-stopped
         security_opt:
             - no-new-privileges:true
-        platform: linux/amd64
+        volumes:
+            - type: bind
+              source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/aiometadata/data
+              target: /app/addon/data
+              bind:
+                  create_host_path: false
+            - type: bind
+              source: ${HOMELAB_SERVICES_CA_FILE?Select environment}
+              target: /run/homelab-ca.pem
+              read_only: true
+              bind:
+                  create_host_path: false
+        environment:
+            REDIS_AUTOTUNE: "false"
+        env_file:
+            - path: .env
+              required: true

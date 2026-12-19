@@ -1,9 +1,32 @@
 services:
     gost:
-        image: docker.io/gogost/gost:latest@sha256:7acd4700cc7ca363800ec8b9d8c80dc8dd0ad0099b89af6c0cfabaeaa99a16f2
-        restart: unless-stopped
+        command:
+            - "-L=http://:8888"
+        depends_on:
+            gluetun:
+                condition: "service_healthy"
+                required: true
+        entrypoint: null
+        healthcheck:
+            test:
+                - "CMD-SHELL"
+                - "pidof gost || exit 1"
+            timeout: "5s"
+            interval: "30s"
+            retries: 3
+            start_period: "10s"
+        image: "docker.io/gogost/gost:latest@sha256:7acd4700cc7ca363800ec8b9d8c80dc8dd0ad0099b89af6c0cfabaeaa99a16f2"
+        logging:
+            driver: "journald"
+            options:
+                tag: "homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:gost"
         mem_limit: "268435456"
+        network_mode: "service:gluetun"
         pids_limit: 256
+        platform: "linux/amd64"
+        restart: "unless-stopped"
         security_opt:
-            - no-new-privileges:true
-        platform: linux/amd64
+            - "no-new-privileges:true"
+        env_file:
+            - path: ".env"
+              required: true

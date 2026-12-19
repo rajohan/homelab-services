@@ -1,7 +1,14 @@
-.env
-.env.*
-!.env.example
-compose.override.y*ml
-compose.private.y*ml
-*.pem
+# Application state and the sole deployment credential never belong in Git.
+/data/
+/.secrets/
+/.pki/
+/.env.local
+/.env.*.local
+*.token
 *.key
+*.p12
+*.pfx
+__pycache__/
+*.pyc
+# The checked-in .env files contain only settings and Doppler references.
+# Never save `docker compose config` or a Doppler export in this checkout.

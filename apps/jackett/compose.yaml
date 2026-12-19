@@ -1,9 +1,46 @@
 services:
     jackett:
-        image: docker.io/linuxserver/jackett:0.25.221@sha256:3ded5bff72ccb20efb1759a4ec2784efb8d86ae7d23a6884a859ea0f84e76756
-        restart: unless-stopped
+        command: null
+        depends_on:
+            gluetun:
+                condition: "service_healthy"
+                required: true
+        entrypoint: null
+        healthcheck:
+            test:
+                - "CMD-SHELL"
+                - "curl -f http://localhost:9117/health"
+            timeout: "10s"
+            interval: "30s"
+            retries: 3
+            start_period: "30s"
+        image: "docker.io/linuxserver/jackett:0.25.221@sha256:3ded5bff72ccb20efb1759a4ec2784efb8d86ae7d23a6884a859ea0f84e76756"
+        # Dedicated local journal: verbose indexer errors cannot evict host logs.
+        logging:
+            driver: "syslog"
+            options:
+                syslog-address: "unixgram:///run/systemd/journal.jackett/dev-log"
+                tag: "homelab:homelab-services:jackett"
+                cache-max-size: "10m"
+                cache-max-file: "3"
         mem_limit: "1073741824"
+        network_mode: "service:gluetun"
         pids_limit: 256
+        platform: "linux/amd64"
+        restart: "unless-stopped"
         security_opt:
-            - no-new-privileges:true
-        platform: linux/amd64
+            - "no-new-privileges:true"
+        volumes:
+            - type: "bind"
+              source: "${HOMELAB_SERVICES_DATA_ROOT?Select environment}/jackett"
+              target: "/config"
+              bind:
+                  create_host_path: false
+            - type: "bind"
+              source: "${HOMELAB_SERVICES_DATA_ROOT?Select environment}/jackett"
+              target: "/downloads"
+              bind:
+                  create_host_path: false
+        env_file:
+            - path: ".env"
+              required: true

@@ -1,12 +1,51 @@
 services:
     crosswatch:
         image: ghcr.io/cenodude/crosswatch:0.16.5@sha256:0a14d77e5ddcc3ec9797ed977b77fa8824a011ab8d7f0f43206fdd116914871f
-        restart: unless-stopped
-        mem_limit: "1g"
-        pids_limit: 256
-        security_opt:
-            - no-new-privileges:true
         platform: linux/amd64
-        cpus: 1.0
+        user: 1000:1000
         cap_drop:
             - ALL
+        security_opt:
+            - no-new-privileges:true
+        restart: unless-stopped
+        mem_limit: 1g
+        cpus: 1.0
+        pids_limit: 256
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
+        networks:
+            - apps
+        ports:
+            - host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+              target: 8787
+              published: ${HOMELAB_SERVICES_PORT_CROSSWATCH?Select environment}
+              protocol: tcp
+            - host_ip: fde7:3c56:e387:20::2
+              target: 8787
+              published: ${HOMELAB_SERVICES_PORT_CROSSWATCH?Select environment}
+              protocol: tcp
+        env_file:
+            - path: .env
+              required: true
+        volumes:
+            - type: bind
+              source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/crosswatch
+              target: /config
+              bind:
+                  create_host_path: false
+        healthcheck:
+            test:
+                - CMD
+                - python
+                - -c
+                - import json,urllib.request; r=json.load(urllib.request.urlopen('http://127.0.0.1:8787/healthz',timeout=5));
+                  assert r.get('ok') is True and r.get('status') == 'ok'
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 30s
+        logging:
+            driver: journald
+            options:
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:crosswatch

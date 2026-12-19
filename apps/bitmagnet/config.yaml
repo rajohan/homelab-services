@@ -1,0 +1,11 @@
+classifier:
+    flags:
+        delete_content_types:
+            - music
+            - ebook
+            - comic
+            - audiobook
+            - game
+            - software
+            - xxx
+            - unknown
