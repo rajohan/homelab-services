@@ -68,14 +68,27 @@ remains the indexer. Existing normal backup history is not deleted by cleanup.
 
 ## Stream proxies
 
-MediaFlow serves `https://proxy.rajohan.no` and is the proxy AIOStreams uses. StremThru
-runs beside it on port 18006, which only Edge can reach; no Edge route points at it yet.
-Comet uses it for the debrid store API through `STREMTHRU_URL`, so availability checks and
-link generation, which carry the debrid key, stay on this host. `STREMTHRU_PEER_URI=-`
-disables the public upstream peer. All outbound traffic of both proxies leaves through
-Gluetun. StremThru reuses the MediaFlow proxy login, keeps its SQLite database in
-`data/stremthru` and runs only the store API and the content proxy; the other features
-are disabled because they sync large public datasets.
+StremThru is the stream proxy. AIOStreams creates proxied links through `http://stremthru:8080`
+and hands players `https://proxy.rajohan.no/v0/proxy/...`; `FORCE_PROXY_*` overrides saved
+user configurations that still name MediaFlow. Edge routes only that path without SSO
+(`deploy/edge/stremthru-proxy.yml`); each link is a token issued to an authorized caller.
+Comet uses the same instance for the debrid store API through `STREMTHRU_URL`, so availability
+checks and link generation, which carry the debrid key, stay on this host.
+`STREMTHRU_PEER_URI=-` disables the public upstream peer. All outbound traffic leaves through
+Gluetun. StremThru reuses the former MediaFlow proxy login, keeps its SQLite database in
+`data/stremthru` and runs only the store API and the content proxy; the other features are
+disabled because they sync large public datasets.
+
+The dashboard updater gives Compose only the variables named in its own configuration
+(`apps/dashboard/config/update-targets.json` in the homelab repository). A new variable name
+in any Compose or `.env` file here, or the removal of a listed one, breaks container updates
+for the whole project until a dashboard release with a matching list is deployed. StremThru's
+port (18006) and addresses are therefore literals.
+
+MediaFlow still runs but nothing uses it. Its container, `apps/mediaflow`, its three settings
+(`HOMELAB_SERVICES_MEDIAFLOW_BASE_URL`, `HOMELAB_SERVICES_PORT_MEDIAFLOW`,
+`MEDIAFLOW_LOCAL_HOSTNAME`) and its Edge router are removed together with the dashboard
+release that drops them from the update and health configuration.
 
 ## Valkey
 

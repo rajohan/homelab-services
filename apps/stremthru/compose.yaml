@@ -39,12 +39,12 @@ services:
             - mode: ingress
               host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
               target: 8080
-              published: ${HOMELAB_SERVICES_PORT_STREMTHRU?Select environment}
+              published: "18006"
               protocol: tcp
             - mode: ingress
               host_ip: fde7:3c56:e387:20::2
               target: 8080
-              published: ${HOMELAB_SERVICES_PORT_STREMTHRU?Select environment}
+              published: "18006"
               protocol: tcp
         restart: unless-stopped
         security_opt:
