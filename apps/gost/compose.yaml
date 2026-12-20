@@ -15,7 +15,7 @@ services:
             interval: "30s"
             retries: 3
             start_period: "10s"
-        image: "docker.io/gogost/gost:latest@sha256:7acd4700cc7ca363800ec8b9d8c80dc8dd0ad0099b89af6c0cfabaeaa99a16f2"
+        image: "docker.io/gogost/gost:latest@sha256:d38292ed3915d7eb7f7885ab3011a609cd393b1fd3dad29ec92a4da59287f43b"
         logging:
             driver: "journald"
             options:
