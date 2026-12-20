@@ -38,7 +38,7 @@ not load changed environment variables. Changes now affect production directly.
 - `homelab-host stack services up` and `homelab-services.service`: startup using the same
   loader as the normal shell, as `rajohan`, not root.
 - `data/`: persistent application data. Preserve its service ownership.
-- `deploy/edge/`: Traefik route files for this stack that are installed on Edge.
+- [Edge routes](https://github.com/rajohan/homelab/tree/main/backend/host/files/edge/etc/homelab-edge/dynamic) ship with the Homelab host tool.
 
 The stack-scoped Main read token is `/etc/doppler/rajohan-apps_homelab_services.token`, outside the
 project. There is no project-local `.secrets`, exported secret `.env`, dev
@@ -59,25 +59,24 @@ commit the same change to the repository as Mira. The dashboard's pin publisher 
 verified image pins to the same `apps/<app>/compose.yaml` files, so each of them keeps
 exactly one service with a literal image pin. `data/`, tokens and keys are never published.
 
-MediaFlow retains its documented read-only source patch. Crosswatch runs the
-unmodified official image after retiring Stremio. Review the remaining MediaFlow
-patch before updating its pinned image.
+Crosswatch runs the unmodified official image.
 
 Prowlarr, Trakt integration, Kopia and WAL-G are not part of this stack. Jackett
 remains the indexer. Existing normal backup history is not deleted by cleanup.
 
 ## Stream proxies
 
-StremThru is the stream proxy. AIOStreams creates proxied links through `http://stremthru:8080`
-and hands players `https://proxy.rajohan.no/v0/proxy/...`; `FORCE_PROXY_*` overrides saved
-user configurations that still name MediaFlow. Edge routes only that path without SSO
-(`deploy/edge/stremthru-proxy.yml`); each link is a token issued to an authorized caller.
-Comet uses the same instance for the debrid store API through `STREMTHRU_URL`, so availability
-checks and link generation, which carry the debrid key, stay on this host.
-`STREMTHRU_PEER_URI=-` disables the public upstream peer. All outbound traffic leaves through
-Gluetun. StremThru reuses the former MediaFlow proxy login, keeps its SQLite database in
-`data/stremthru` and runs only the store API and the content proxy; the other features are
-disabled because they sync large public datasets.
+AIOStreams requests StremThru links from `http://stremthru:8080`. Players fetch
+`https://proxy.rajohan.no/v0/proxy/...` with the token in the link. Edge routes
+GET and HEAD requests for these links through Auth without interactive sign-in.
+Administrative paths stay private and require sign-in. Keep `FORCE_PROXY_*`
+enabled so saved user preferences cannot select an obsolete proxy.
+
+Comet uses the same instance for the debrid store API through `STREMTHRU_URL`.
+The debrid key stays on Main for availability checks and link generation.
+`STREMTHRU_PEER_URI=-` disables the public upstream peer. Outbound traffic goes
+through Gluetun. StremThru keeps its SQLite database in `data/stremthru`.
+Only the store API and content proxy are enabled to avoid syncing large public datasets.
 
 The dashboard updater gives Compose only the variables named in its own configuration
 (`apps/dashboard/config/update-targets.json` in the homelab repository). A new variable name
@@ -85,15 +84,10 @@ in any Compose or `.env` file here, or the removal of a listed one, breaks conta
 for the whole project until a dashboard release with a matching list is deployed. StremThru's
 port (18006) and addresses are therefore literals.
 
-MediaFlow still runs but nothing uses it. Its container, `apps/mediaflow`, its three settings
-(`HOMELAB_SERVICES_MEDIAFLOW_BASE_URL`, `HOMELAB_SERVICES_PORT_MEDIAFLOW`,
-`MEDIAFLOW_LOCAL_HOSTNAME`) and its Edge router are removed together with the dashboard
-release that drops them from the update and health configuration.
-
 ## Valkey
 
 The cache services use the official Valkey 8.1.10 image, pinned by digest.
-`valkey-cache` serves AIOMetadata (DB 0), MediaFlow (DB 1), AIOStreams
+`valkey-cache` serves AIOMetadata (DB 0), AIOStreams
 (DB 3) and StremThru (DB 4) on the private `cache` network. Its shared budget is 768 MiB with a
 1 GiB container limit. Numbered DBs share memory and are not security boundaries.
 `valkey-submaker` serves Submaker (DB 2) on `submaker-data`, with AOF persistence

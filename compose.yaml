@@ -9,7 +9,6 @@ include:
     - "apps/gluetun/compose.yaml"
     - "apps/gost/compose.yaml"
     - "apps/jackett/compose.yaml"
-    - "apps/mediaflow/compose.yaml"
     - "apps/stremthru/compose.yaml"
     - "apps/valkey-cache/compose.yaml"
     - "apps/valkey-submaker/compose.yaml"
