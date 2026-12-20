@@ -6,11 +6,26 @@ services:
             - fde7:3c56:e387:10::14
         # Comet logs at debug level with no setting for it, and those lines hold Jackett's
         # download links with the API key. The image's own command runs unchanged as
-        # PID 1; its output passes a filter that hides the key before the log driver.
+        # PID 1. Filter its output before the log driver.
         entrypoint:
             - /usr/bin/bash
             - -c
             - |
+                # Docker can restart these services independently after a reboot.
+                # Bound the wait so an unavailable source cannot block all of Comet.
+                timeout 30s /usr/bin/bash -c '
+                    ready() (
+                        if [[ "$${GLOBAL_PROXY_URL%/}" == http://gluetun:8888 ]]; then
+                            exec 3<>/dev/tcp/gluetun/8888 || return 1
+                        fi
+                        if [[ "$${JACKETT_URL%/}" == http://gluetun:9117 && "$${SCRAPE_JACKETT,,}" != false ]]; then
+                            exec 4<>/dev/tcp/gluetun/9117 || return 1
+                            printf "GET /health HTTP/1.0\r\nHost: gluetun:9117\r\n\r\n" >&4 || return 1
+                            read -r -t 2 _ status _ <&4 && [[ $$status == 200 ]]
+                        fi
+                    )
+                    until ready; do sleep 1; done
+                ' 2>/dev/null || echo "Starting Comet while a local dependency is unavailable" >&2
                 mask='s/(apikey=)[^&[:space:]"]+/\1<hidden>/g'
                 exec python -m comet.main > >(exec sed -u -E "$$mask") 2> >(exec sed -u -E "$$mask" >&2)
         image: ghcr.io/g0ldyy/comet:latest@sha256:5153049445a0b85ea6ef877ff4c0d6b1e3f64c59cd6b493b0e6081caad89a209
