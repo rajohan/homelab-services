@@ -22,7 +22,7 @@ services:
             interval: 1m0s
             retries: 3
             start_period: 1m0s
-        image: docker.io/qmcgaw/gluetun:latest@sha256:628a6ac068fc7b92a3c847263a22eaec5bbac5dd28fa16b1d07bfeb707842118
+        image: docker.io/qmcgaw/gluetun:latest@sha256:d69507d3b378563ef33ac2c200241179f3d8566fc23548af3c41f60c4fc034a1
         logging:
             driver: journald
             options:
