@@ -1,61 +1,34 @@
 services:
     gluetun:
-        cap_add:
-            - NET_ADMIN
-        command: null
-        devices:
-            - source: /dev/net/tun
-              target: /dev/net/tun
-              permissions: rwm
+        image: docker.io/qmcgaw/gluetun:latest@sha256:d69507d3b378563ef33ac2c200241179f3d8566fc23548af3c41f60c4fc034a1
+        platform: linux/amd64
+        restart: unless-stopped
+        env_file:
+            - .env
+        environment:
+            DNS_REBINDING_PROTECTION_EXEMPT_HOSTNAMES: "*.rajohan.no"
+        networks:
+            - apps
         dns:
             - 10.77.10.14
             - fde7:3c56:e387:10::14
-        entrypoint: null
-        environment:
-            DNS_REBINDING_PROTECTION_EXEMPT_HOSTNAMES: "*.rajohan.no"
-        healthcheck:
-            test:
-                - CMD
-                - /gluetun-entrypoint
-                - healthcheck
-            timeout: 5s
-            interval: 1m0s
-            retries: 3
-            start_period: 1m0s
-        image: docker.io/qmcgaw/gluetun:latest@sha256:d69507d3b378563ef33ac2c200241179f3d8566fc23548af3c41f60c4fc034a1
-        logging:
-            driver: journald
-            options:
-                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:gluetun
-        mem_limit: "536870912"
-        networks:
-            apps: null
-        pids_limit: 256
-        platform: linux/amd64
         ports:
-            - mode: ingress
-              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+            - host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
               target: 9117
               published: ${HOMELAB_SERVICES_PORT_JACKETT?Select environment}
               protocol: tcp
-            - mode: ingress
-              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+            - host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
               target: 3333
               published: ${HOMELAB_SERVICES_PORT_BITMAGNET?Select environment}
               protocol: tcp
-            - mode: ingress
-              host_ip: fde7:3c56:e387:20::2
+            - host_ip: fde7:3c56:e387:20::2
               target: 9117
               published: ${HOMELAB_SERVICES_PORT_JACKETT?Select environment}
               protocol: tcp
-            - mode: ingress
-              host_ip: fde7:3c56:e387:20::2
+            - host_ip: fde7:3c56:e387:20::2
               target: 3333
               published: ${HOMELAB_SERVICES_PORT_BITMAGNET?Select environment}
               protocol: tcp
-        restart: unless-stopped
-        security_opt:
-            - no-new-privileges:true
         volumes:
             - type: bind
               source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/gluetun
@@ -68,6 +41,26 @@ services:
               read_only: true
               bind:
                   create_host_path: false
-        env_file:
-            - path: .env
-              required: true
+        devices:
+            - source: /dev/net/tun
+              target: /dev/net/tun
+              permissions: rwm
+        cap_add:
+            - NET_ADMIN
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 512m
+        pids_limit: 256
+        healthcheck:
+            test:
+                - CMD
+                - /gluetun-entrypoint
+                - healthcheck
+            interval: 1m0s
+            timeout: 5s
+            retries: 3
+            start_period: 1m0s
+        logging:
+            driver: journald
+            options:
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:gluetun

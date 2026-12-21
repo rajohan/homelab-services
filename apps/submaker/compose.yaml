@@ -1,40 +1,29 @@
 services:
     submaker:
-        command: null
+        image: docker.io/xtremexq/submaker:1.4.98@sha256:7d4728a908af9d05d94bdc852611442c249212c3a0051076706483057a8d5876
+        platform: linux/amd64
+        user: "1000:1000"
+        restart: unless-stopped
         depends_on:
             valkey-submaker:
                 condition: service_healthy
-                required: true
+        env_file:
+            - .env
+        networks:
+            - apps
+            - submaker-data
         dns:
             - 10.77.10.14
             - fde7:3c56:e387:10::14
-        entrypoint: null
-        image: docker.io/xtremexq/submaker:1.4.98@sha256:7d4728a908af9d05d94bdc852611442c249212c3a0051076706483057a8d5876
-        logging:
-            driver: journald
-            options:
-                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:submaker
-        mem_limit: "2147483648"
-        networks:
-            apps: null
-            submaker-data: null
-        pids_limit: 512
-        platform: linux/amd64
         ports:
-            - mode: ingress
-              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+            - host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
               target: 7001
               published: ${HOMELAB_SERVICES_PORT_SUBMAKER?Select environment}
               protocol: tcp
-            - mode: ingress
-              host_ip: fde7:3c56:e387:20::2
+            - host_ip: fde7:3c56:e387:20::2
               target: 7001
               published: ${HOMELAB_SERVICES_PORT_SUBMAKER?Select environment}
               protocol: tcp
-        restart: unless-stopped
-        security_opt:
-            - no-new-privileges:true
-        user: 1000:1000
         volumes:
             - type: bind
               source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/submaker/data
@@ -56,6 +45,11 @@ services:
               target: /app/keys
               bind:
                   create_host_path: false
-        env_file:
-            - path: .env
-              required: true
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 2g
+        pids_limit: 512
+        logging:
+            driver: journald
+            options:
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:submaker

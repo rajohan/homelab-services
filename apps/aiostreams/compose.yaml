@@ -1,40 +1,30 @@
 services:
     aiostreams:
-        command: null
-        environment:
-            ADDON_PROXY_CONFIG: '{"*":true,"aiometadata.rajohan.no":false,"aiometadata":false}'
-        dns:
-            - 10.77.10.14
-            - fde7:3c56:e387:10::14
-        entrypoint: null
         image: ghcr.io/viren070/aiostreams:v2.39.2@sha256:372af7fc6d6a9c548bd1af6ae4d91fe86727b86eb2912fa075716d1535394a4d
-        logging:
-            driver: journald
-            options:
-                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:aiostreams
-        mem_limit: "2147483648"
+        platform: linux/amd64
+        restart: unless-stopped
         depends_on:
             valkey-cache:
                 condition: service_healthy
+        env_file:
+            - .env
+        environment:
+            ADDON_PROXY_CONFIG: '{"*":true,"aiometadata.rajohan.no":false,"aiometadata":false}'
         networks:
-            apps: null
-            cache: null
-        pids_limit: 256
-        platform: linux/amd64
+            - apps
+            - cache
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
         ports:
-            - mode: ingress
-              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+            - host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
               target: 3000
               published: ${HOMELAB_SERVICES_PORT_AIOSTREAMS?Select environment}
               protocol: tcp
-            - mode: ingress
-              host_ip: fde7:3c56:e387:20::2
+            - host_ip: fde7:3c56:e387:20::2
               target: 3000
               published: ${HOMELAB_SERVICES_PORT_AIOSTREAMS?Select environment}
               protocol: tcp
-        restart: unless-stopped
-        security_opt:
-            - no-new-privileges:true
         volumes:
             - type: bind
               source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/aiostreams
@@ -47,6 +37,11 @@ services:
               read_only: true
               bind:
                   create_host_path: false
-        env_file:
-            - path: .env
-              required: true
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 2g
+        pids_limit: 256
+        logging:
+            driver: journald
+            options:
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:aiostreams

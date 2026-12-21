@@ -1,46 +1,42 @@
 services:
     jackett:
-        command: null
+        image: docker.io/linuxserver/jackett:0.25.225@sha256:89f06e6344a145ce906bfd9e60de3731df99572c6da09d72421558a8f5a0ff21
+        platform: linux/amd64
+        restart: unless-stopped
         depends_on:
             gluetun:
-                condition: "service_healthy"
-                required: true
-        entrypoint: null
+                condition: service_healthy
+        env_file:
+            - .env
+        network_mode: service:gluetun
+        volumes:
+            - type: bind
+              source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/jackett
+              target: /config
+              bind:
+                  create_host_path: false
+            - type: bind
+              source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/jackett
+              target: /downloads
+              bind:
+                  create_host_path: false
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 1g
+        pids_limit: 256
         healthcheck:
             test:
-                - "CMD-SHELL"
-                - "curl -f http://localhost:9117/health"
-            timeout: "10s"
-            interval: "30s"
+                - CMD-SHELL
+                - curl -f http://localhost:9117/health
+            interval: 30s
+            timeout: 10s
             retries: 3
-            start_period: "30s"
-        image: "docker.io/linuxserver/jackett:0.25.225@sha256:89f06e6344a145ce906bfd9e60de3731df99572c6da09d72421558a8f5a0ff21"
+            start_period: 30s
         # Dedicated local journal: verbose indexer errors cannot evict host logs.
         logging:
-            driver: "syslog"
+            driver: syslog
             options:
-                syslog-address: "unixgram:///run/systemd/journal.jackett/dev-log"
-                tag: "homelab:homelab-services:jackett"
-                cache-max-size: "10m"
+                syslog-address: unixgram:///run/systemd/journal.jackett/dev-log
+                tag: homelab:homelab-services:jackett
+                cache-max-size: 10m
                 cache-max-file: "3"
-        mem_limit: "1073741824"
-        network_mode: "service:gluetun"
-        pids_limit: 256
-        platform: "linux/amd64"
-        restart: "unless-stopped"
-        security_opt:
-            - "no-new-privileges:true"
-        volumes:
-            - type: "bind"
-              source: "${HOMELAB_SERVICES_DATA_ROOT?Select environment}/jackett"
-              target: "/config"
-              bind:
-                  create_host_path: false
-            - type: "bind"
-              source: "${HOMELAB_SERVICES_DATA_ROOT?Select environment}/jackett"
-              target: "/downloads"
-              bind:
-                  create_host_path: false
-        env_file:
-            - path: ".env"
-              required: true

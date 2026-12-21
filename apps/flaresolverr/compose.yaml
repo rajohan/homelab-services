@@ -1,33 +1,29 @@
 services:
     flaresolverr:
-        command: null
+        image: ghcr.io/thephaseless/byparr:latest@sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b
+        platform: linux/amd64
+        restart: unless-stopped
         depends_on:
             gluetun:
-                condition: "service_healthy"
-                required: true
-        entrypoint: null
+                condition: service_healthy
+        env_file:
+            - .env
+        network_mode: service:gluetun
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 1536m
+        pids_limit: 2048
         healthcheck:
             test:
-                - "CMD"
-                - "curl"
-                - "-f"
-                - "http://localhost:8191/health"
-            timeout: "1m15s"
-            interval: "2m0s"
+                - CMD
+                - curl
+                - -f
+                - http://localhost:8191/health
+            interval: 2m0s
+            timeout: 1m15s
             retries: 3
-            start_period: "30s"
-        image: "ghcr.io/thephaseless/byparr:latest@sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b"
+            start_period: 30s
         logging:
-            driver: "journald"
+            driver: journald
             options:
-                tag: "homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:flaresolverr"
-        mem_limit: "1610612736"
-        network_mode: "service:gluetun"
-        pids_limit: 2048
-        platform: "linux/amd64"
-        restart: "unless-stopped"
-        security_opt:
-            - "no-new-privileges:true"
-        env_file:
-            - path: ".env"
-              required: true
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:flaresolverr
