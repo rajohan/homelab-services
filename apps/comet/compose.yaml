@@ -1,14 +1,11 @@
 services:
     comet:
-        # Keep temporary DMM archive writes from stalling other guests on Main's pool.
-        blkio_config:
-            device_write_bps:
-                - path: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
-                  rate: 24mb
-        command: null
-        dns:
-            - 10.77.10.14
-            - fde7:3c56:e387:10::14
+        image: ghcr.io/g0ldyy/comet:latest@sha256:5153049445a0b85ea6ef877ff4c0d6b1e3f64c59cd6b493b0e6081caad89a209
+        platform: linux/amd64
+        restart: unless-stopped
+        stop_grace_period: 60s
+        env_file:
+            - .env
         # Comet logs at debug level with no setting for it, and those lines hold Jackett's
         # download links with the API key. The image's own command runs unchanged as
         # PID 1. Filter its output before the log driver.
@@ -33,41 +30,28 @@ services:
                 ' 2>/dev/null || echo "Starting Comet while a local dependency is unavailable" >&2
                 mask='s/(apikey=)[^&[:space:]"]+/\1<hidden>/g'
                 exec python -m comet.main > >(exec sed -u -E "$$mask") 2> >(exec sed -u -E "$$mask" >&2)
-        image: ghcr.io/g0ldyy/comet:latest@sha256:5153049445a0b85ea6ef877ff4c0d6b1e3f64c59cd6b493b0e6081caad89a209
-        logging:
-            driver: journald
-            options:
-                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:comet
-        mem_limit: "4294967296"
         networks:
-            apps: null
-        pids_limit: 256
-        platform: linux/amd64
+            - apps
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
         ports:
-            - mode: ingress
-              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+            - host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
               target: 8000
               published: ${HOMELAB_SERVICES_PORT_COMET?Select environment}
               protocol: tcp
-            - mode: ingress
-              host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
+            - host_ip: ${HOMELAB_SERVICES_BIND_IP?Select environment}
               target: 8765
               published: ${HOMELAB_SERVICES_PORT_COMETNET?Select environment}
               protocol: tcp
-            - mode: ingress
-              host_ip: fde7:3c56:e387:20::2
+            - host_ip: fde7:3c56:e387:20::2
               target: 8000
               published: ${HOMELAB_SERVICES_PORT_COMET?Select environment}
               protocol: tcp
-            - mode: ingress
-              host_ip: fde7:3c56:e387:20::2
+            - host_ip: fde7:3c56:e387:20::2
               target: 8765
               published: ${HOMELAB_SERVICES_PORT_COMETNET?Select environment}
               protocol: tcp
-        restart: unless-stopped
-        stop_grace_period: 60s
-        security_opt:
-            - no-new-privileges:true
         volumes:
             - type: bind
               source: ${HOMELAB_SERVICES_DATA_ROOT?Select environment}/comet
@@ -80,6 +64,16 @@ services:
               read_only: true
               bind:
                   create_host_path: false
-        env_file:
-            - path: .env
-              required: true
+        security_opt:
+            - no-new-privileges:true
+        mem_limit: 4g
+        pids_limit: 256
+        # Keep temporary DMM archive writes from stalling other guests on Main's pool.
+        blkio_config:
+            device_write_bps:
+                - path: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+                  rate: 24mb
+        logging:
+            driver: journald
+            options:
+                tag: homelab:${HOMELAB_SERVICES_PROJECT_NAME?Select environment}:comet
