@@ -1,5 +1,10 @@
 services:
     comet:
+        # Keep temporary DMM archive writes from stalling other guests on Main's pool.
+        blkio_config:
+            device_write_bps:
+                - path: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+                  rate: 24mb
         command: null
         dns:
             - 10.77.10.14

@@ -64,6 +64,23 @@ Crosswatch runs the unmodified official image.
 Prowlarr, Trakt integration, Kopia and WAL-G are not part of this stack. Jackett
 remains the indexer. Existing normal backup history is not deleted by cleanup.
 
+## Comet import writes
+
+Comet downloads and unpacks a complete DMM archive even when only a few entries
+have changed. Its temporary files are on Main's Docker data disk. The service
+limits writes on that disk to 24 MiB/s so other guests can share the pool
+during imports. Reads and the database on DB have separate paths.
+
+On a replacement Main, compare the parent disk of the filesystem holding
+`docker info --format '{{.DockerRootDir}}'` with the persistent by-id path in
+`apps/comet/compose.yaml` before creating Comet. The current VM uses SCSI
+slot 1 for that disk. Update the path if the layout changes. Docker needs the
+block device to exist. The container has no device mount.
+
+After recreation, check `docker compose exec -T comet cat /sys/fs/cgroup/io.max`
+for `wbps=25165824` on that device and confirm the import completes. Review
+the changed update policy before enabling automatic updates again.
+
 ## Stream proxies
 
 AIOStreams requests StremThru links from `http://stremthru:8080`. Players fetch
