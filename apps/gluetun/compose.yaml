@@ -1,6 +1,6 @@
 services:
     gluetun:
-        image: docker.io/qmcgaw/gluetun:latest@sha256:d050761dc637462336d2eaf1e3e1b3edbe14f6c7c027236e9fa6d4d68d882591
+        image: docker.io/qmcgaw/gluetun:latest@sha256:fe06c79ca651a94653a1d30b7e8043069de5d23bea41a7cf81173b59ccb79646
         platform: linux/amd64
         restart: unless-stopped
         env_file:
