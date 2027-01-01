@@ -1,6 +1,6 @@
 services:
     gost:
-        image: docker.io/gogost/gost:latest@sha256:d31bbd1fa8f159736e15d69ba74da3268f2825439e072105dcab4a86b4e8df51
+        image: docker.io/gogost/gost:latest@sha256:08f6456d6ba8596c12a1dc1d0834f69650ecd15133a6f8f837e9457a03c628ee
         platform: linux/amd64
         restart: unless-stopped
         depends_on:
